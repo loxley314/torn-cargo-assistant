@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Torn Cargo Assistant · ¿A qué hora salgo para el restock?</title>
-<meta name="description" content="Travel planner for Torn City: what time to take off so you land right on the abroad shop restock. Calculadora de viajes para Torn City.">
+<title>Torn Cargo Assistant · Viajes e islas privadas</title>
+<meta name="description" content="Travel planner and private island cost calculator for Torn City: what time to take off for the abroad shop restock, and the daily cost of a PI including staff. Calculadora de viajes e islas privadas para Torn City.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -26,6 +26,19 @@
 </header>
 
 <main>
+
+  <nav class="tabs" id="tabs" role="tablist" data-i18n-aria="tabs.label" aria-label="Secciones">
+    <button type="button" class="tab" id="tab-travel" role="tab" data-tab="travel"
+            aria-selected="true" aria-controls="panel-travel">
+      <span aria-hidden="true">✈</span> <span data-i18n="tabs.travel">Viajes y restock</span>
+    </button>
+    <button type="button" class="tab" id="tab-pi" role="tab" data-tab="pi" tabindex="-1"
+            aria-selected="false" aria-controls="panel-pi">
+      <span aria-hidden="true">🏝</span> <span data-i18n="tabs.pi">Islas privadas</span>
+    </button>
+  </nav>
+
+  <section class="tab-panel" id="panel-travel" role="tabpanel" aria-labelledby="tab-travel">
 
   <section class="hero card" id="hero"></section>
 
@@ -278,6 +291,125 @@
     <p class="warn" data-i18n-html="api.warn"></p>
   </details>
 
+  </section><!-- /panel-travel -->
+
+  <!-- ==================== ISLAS PRIVADAS ==================== -->
+  <section class="tab-panel" id="panel-pi" role="tabpanel" aria-labelledby="tab-pi" hidden>
+
+    <div class="layout">
+
+      <!-- ---------- PARÁMETROS PI ---------- -->
+      <section class="card">
+        <h2 data-i18n="pi.title">Calculadora de isla privada</h2>
+        <p class="hint" data-i18n-html="pi.intro"></p>
+
+        <form id="piForm" autocomplete="off">
+
+          <fieldset>
+            <legend data-i18n="pi.rent.title">Alquiler</legend>
+            <div class="sale-row">
+              <span class="sale-label" data-i18n="pi.rent.mode">Formato del alquiler</span>
+              <span class="tier-switch" id="piRentModeSwitch" role="radiogroup" data-i18n-aria="pi.rent.mode"></span>
+            </div>
+            <div class="row">
+              <label><span id="piRentLabel" data-i18n="pi.rent.total">Coste total del alquiler</span>
+                <input id="piRent" type="number" min="0" step="1000" inputmode="numeric" placeholder="90000000">
+              </label>
+              <label><span data-i18n="pi.rent.days">Duración del alquiler (días)</span>
+                <input id="piDays" type="number" min="1" max="100" step="1">
+              </label>
+            </div>
+            <p class="hint" id="piRentHint"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="pi.staff.title">Staff (mantenimiento diario)</legend>
+            <div class="row">
+              <label><span data-i18n="pi.staff.maid">Servicio de limpieza (maid)</span>
+                <select id="piMaid"></select>
+              </label>
+              <label><span data-i18n="pi.staff.butler">Mayordomo (butler)</span>
+                <select id="piButler"></select>
+              </label>
+            </div>
+            <div class="row">
+              <label><span data-i18n="pi.staff.guard">Guardias (guard)</span>
+                <select id="piGuard"></select>
+              </label>
+              <label class="check">
+                <input id="piWaive" type="checkbox">
+                <span data-i18n="pi.waive">Mantenimiento exento (Lingerie 7★)</span>
+              </label>
+            </div>
+            <div class="row">
+              <label class="check">
+                <input id="piDoctor" type="checkbox">
+                <span data-i18n="pi.staff.doctor">Médico (+25 happy)</span>
+              </label>
+              <label class="check">
+                <input id="piPilot" type="checkbox">
+                <span data-i18n="pi.staff.pilot">Piloto (+50 happy)</span>
+              </label>
+            </div>
+            <p class="hint" id="piStaffBaseHint"></p>
+            <p class="hint" id="piWaiveHint"></p>
+          </fieldset>
+
+          <fieldset id="piSplitFields">
+            <legend data-i18n="pi.split.title">Reparto de gastos</legend>
+            <label class="check pi-toggle">
+              <input id="piSplitOn" type="checkbox">
+              <span data-i18n="pi.split.enable">Calcular el reparto con mi pareja</span>
+            </label>
+            <div class="row">
+              <label><span data-i18n="pi.split.payRent">Quién paga el alquiler</span>
+                <select id="piPayRent">
+                  <option value="me" data-i18n="pi.split.me">Yo</option>
+                  <option value="partner" data-i18n="pi.split.partner">Mi pareja</option>
+                </select>
+              </label>
+              <label><span data-i18n="pi.split.payUpkeep">Quién paga el mantenimiento</span>
+                <select id="piPayUpkeep">
+                  <option value="me" data-i18n="pi.split.me">Yo</option>
+                  <option value="partner" data-i18n="pi.split.partner">Mi pareja</option>
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <label><span data-i18n="pi.split.share">Tu parte de los gastos (%)</span>
+                <input id="piShare" type="number" min="0" max="100" step="5" inputmode="numeric">
+              </label>
+            </div>
+            <p class="hint" id="piSplitHint"></p>
+          </fieldset>
+
+        </form>
+      </section>
+
+      <!-- ---------- RESULTADOS PI ---------- -->
+      <section class="card">
+        <h2 data-i18n="pi.summary.title">Resumen de costes</h2>
+        <div id="piSummary" role="status"></div>
+
+        <h2 class="mt" id="piSplitTitle" data-i18n="pi.split.summaryTitle" hidden>Reparto de gastos</h2>
+        <div id="piSplit" hidden></div>
+
+        <h2 class="mt" data-i18n="pi.breakdown.title">Desglose del mantenimiento</h2>
+        <div id="piBreakdown"></div>
+
+        <details class="explain">
+          <summary data-i18n="pi.explain.title">¿Cómo se calcula?</summary>
+          <p data-i18n-html="pi.explain.p1"></p>
+          <p class="formula" data-i18n="pi.explain.formula"></p>
+          <p data-i18n-html="pi.explain.p2"></p>
+        </details>
+
+        <p class="hint" data-i18n-html="pi.source"></p>
+      </section>
+
+    </div>
+  </section><!-- /panel-pi -->
+
   <footer>
     <p data-i18n-html="footer.sources"></p>
     <p data-i18n="footer.disclaimer"></p>
@@ -289,5 +421,6 @@
 
 <script src="i18n.js" defer></script>
 <script src="app.js" defer></script>
+<script src="pi.js" defer></script>
 </body>
 </html>

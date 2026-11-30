@@ -2,20 +2,22 @@
 
 **▶ Web (ES / EN):** <https://loxley314.github.io/torn-cargo-assistant/>
 
-Calculadora de viajes para **Torn City**: te dice **a qué hora despegar** para aterrizar en el
-destino justo cuando el shop abroad hace **restock**.
+Dos herramientas de **Torn City** en la misma página, cada una en su pestaña:
 
-> **EN ·** Travel planner for **Torn City**: it tells you **what time to take off** so you land
-> right on the abroad shop **restock**. Everything is a parameter — destination, item, flight
-> tier, restock cadence, stock duration, capacity, cost and sale price — so it works for any
-> country. The interface is bilingual (Spanish/English).
+- **Viajes y restock** — te dice **a qué hora despegar** para aterrizar en el destino justo
+  cuando el shop abroad hace **restock**.
+- **Islas privadas** — calculadora de costes de una **private island**: le dices el alquiler y
+  el staff y te separa **alquiler** y **mantenimiento** diario, con el total del periodo.
 
-Caso típico: *Shark Fin en Hawaii*. Vuelo de 1h29m, el shop restockea 1h después de quedarse
-vacío y el stock aguanta 10–20 min. Como el vuelo es más largo que el ciclo del shop, el
-resultado sorprende: **no puedes salir cuando queda 1h, tienes que calcularlo**.
+> **EN ·** Two **Torn City** tools in one page, one tab each: a **travel planner** that tells
+> you **what time to take off** so you land right on the abroad shop **restock**, and a
+> **private island** cost calculator that splits **lease** and **daily upkeep** including staff.
+> Everything is a parameter, and the interface is bilingual (Spanish/English).
 
-Todo es parametrizable: destino, artículo, nivel de vuelo, tiempo de restock, duración del
-stock, capacidad, coste y precio de venta. Funciona para cualquier país y artículo.
+Caso típico de la pestaña de viajes: *Shark Fin en Hawaii*. Vuelo de 1h29m, el shop restockea
+1h después de quedarse vacío y el stock aguanta 10–20 min. Como el vuelo es más largo que el
+ciclo del shop, el resultado sorprende: **no puedes salir cuando queda 1h, tienes que
+calcularlo**.
 
 ## Uso
 
@@ -23,12 +25,20 @@ Sin instalación ni build: abre `index.html` en el navegador, o publica la carpe
 GitHub Pages.
 
 ```
-index.html   interfaz
+index.html   interfaz (dos pestañas)
 styles.css   estilos
 i18n.js      textos ES/EN (añadir idioma = añadir una clave y un botón con bandera)
-app.js       lógica (sin dependencias)
+app.js       lógica de viajes y restock (sin dependencias)
+pi.js        lógica de islas privadas + navegación por pestañas
 flags/       banderas del selector (SVG, ~0.3-0.5 KB)
 ```
+
+La pestaña activa se recuerda en `localStorage` y se puede enlazar directamente con `#pi`.
+
+### ✈️ Viajes y restock
+
+Todo es parametrizable: destino, artículo, nivel de vuelo, tiempo de restock, duración del
+stock, capacidad, coste y precio de venta. Funciona para cualquier país y artículo.
 
 1. **Elige destino y artículo** en los desplegables. La lista de artículos es la del país
    (YATA), con el coste o el beneficio por hueco al lado y un ★ en el mejor. Con **«Solo los
@@ -161,6 +171,98 @@ Si el vuelo dura más que un ciclo, el próximo restock es inalcanzable: la app 
 automáticamente a la siguiente ventana factible (por eso verás `V2`, `V3`…) y te avisa de que
 salir ahora también podía servir (*«Si salís ahora aterrizás 16:13, 6m después del restock»*).
 
+## 🏝 Islas privadas (PI)
+
+Pestaña aparte porque es otro cálculo. Le das el **alquiler** que pagas por la isla y el
+**staff** que tienes contratado, y te devuelve el **coste diario** desglosado: `alquiler/día`,
+`mantenimiento/día` y el total, más una tabla con **al día / a la semana / periodo** y el
+desglose del mantenimiento servicio a servicio con su happy. Si compartes la isla con tu
+pareja, además calcula el **reparto de gastos** y cuánto hay que compensar.
+
+### Entrada del alquiler
+
+El alquiler se puede meter de dos formas, con el conmutador **«Formato del alquiler»**:
+
+- **Total del contrato** — lo que pagas al dueño por todo el periodo. La app lo reparte entre
+  los días.
+- **Por día** — lo que te cobra al día. La app lo multiplica por los días.
+
+La **duración** va de 1 a **100 días** (el máximo que permite Torn) y se paga **por
+adelantado**. El resultado diario es el mismo se meta como se meta, pero el total del periodo
+no: sirve para comparar ofertas de alquiler de distinta duración.
+
+### Staff y mantenimiento
+
+| Servicio | Cantidades | Coste al día | Happy |
+|---|---|---|---|
+| Limpieza (maid) | 1 · 2 · 3 · 5 | $5,000 · $10,000 · $15,000 · $25,000 | +50 · +75 · +85 · +100 |
+| Mayordomo (butler) | 1 · 2 · 3 | $7,000 · $15,000 · $22,500 | +75 · +100 · +125 |
+| Guardias (guard) | 1 · 2 · 3 · 5 · 10 | $15,000 · $30,000 · $45,000 · $75,000 · $150,000 | +100 · +150 · +200 · +300 · +500 |
+| Médico | — | $25,000 | +25 |
+| Piloto | — | $30,000 | +50 |
+
+Los tramos son **cerrados**: no existen 4 guardias, se salta de 3 a 5. El mantenimiento base de
+la isla es de **$100,000 al día**, así que el desglose siempre empieza por ahí; con todo el
+staff al máximo sale lo que dice el wiki: `100.000 + 252.500 = 352.500` al día.
+
+### Fórmula
+
+```
+alquiler/día       = total del contrato ÷ días        (o el precio por día directamente)
+mantenimiento/día  = upkeep base + Σ staff
+coste diario total = alquiler/día + mantenimiento/día
+periodo            = coste diario total × días
+```
+
+El alquiler se paga **por adelantado** (sale de golpe) y el mantenimiento se cobra **día a
+día**, pero la app los suma en la misma tabla para que veas el coste real de tener la isla.
+
+### Mantenimiento exento
+
+Con la compañía **Lingerie 7★** no pagas mantenimiento ni sueldos del staff (la deuda anterior
+sí se cobra). Si marcas la casilla, el mantenimiento pasa a **$0** pero el desglose sigue
+mostrando cuánto costaría, tachado, para que sepas lo que te está ahorrando.
+
+### Reparto de gastos con la pareja
+
+Si compartes la isla con tu esposo/a, marca **«Calcular el reparto con mi pareja»** y la app
+añade una tarjeta de **compensación del periodo**. Hay tres ajustes:
+
+- **Quién paga el alquiler** — tú o tu pareja.
+- **Quién paga el mantenimiento** — tú o tu pareja.
+- **Tu parte de los gastos (%)** — por defecto **50 %**; se puede poner cualquier valor de 0 a
+  100 (al salir del campo se ajusta al rango).
+
+Con eso salen dos bloques: la tabla `Concepto / Tú / Mi pareja`, con lo que ha pagado cada uno y
+la parte que le tocaría, y el **ajuste**, que es la compensación necesaria para quedar en paz.
+
+```
+gastos totales = alquiler del periodo + mantenimiento del periodo
+pagado por ti   = (alquiler si lo pagas tú) + (mantenimiento si lo pagas tú)
+tu parte justa  = gastos totales × tu %
+ajuste          = pagado por ti − tu parte justa
+```
+
+- `ajuste > 0` → **tu pareja te debe** esa cantidad.
+- `ajuste < 0` → **tú le debes** esa cantidad.
+- `ajuste = 0` → estáis en paz.
+
+Debajo aparece el equivalente **al día** del ajuste (útil si vais pagando sobre la marcha en vez
+de a final de periodo) y la nota de que el alquiler es por adelantado mientras el mantenimiento
+se cobra día a día, así que el ajuste deja las cuentas igualadas al cerrar el periodo.
+
+Casos típicos: si uno paga el alquiler y el otro el mantenimiento, el ajuste es la diferencia
+entre ambas facturas; si uno lo paga **todo**, el ajuste es exactamente la mitad (o el % de la
+pareja) del gasto total. Con el reparto desactivado no se muestra nada y la pestaña funciona
+como una calculadora normal.
+
+### Datos
+
+Del [wiki de Torn · Property](https://wiki.torn.com/wiki/Property): upkeep base de la isla
+privada **$100,000/día**, alquiler máximo **100 días**, precios y happy del staff, y el exento
+de Lingerie 7★. Todo está en `pi.js` como constantes — si Torn cambia los precios, se tocan ahí
+en un momento.
+
 ## Datos
 
 - **Stock y precios abroad: [YATA](https://yata.yt/api/)** (`/api/v1/travel/export/`). Sin API
@@ -208,7 +310,7 @@ la guardes en un ordenador compartido.
 
 ```bash
 git init
-git add index.html styles.css app.js README.md
+git add index.html styles.css i18n.js app.js pi.js README.md
 git commit -m "Torn Travel Planner"
 git remote add origin https://github.com/<usuario>/<repo>.git
 git push -u origin main
