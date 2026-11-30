@@ -15,6 +15,8 @@
   const UPKEEP = 100000;
   const MAX_DAYS = 100;
   const DEFAULT_DAYS = 90;
+  const BASE_HAPPY = 2000;   // happy de una isla sin upgrades (todas: 4.225)
+  const MAX_BASE_HAPPY = 4225;
 
   const PI_KEY = 'torn-cargo-assistant:pi:v1';
   const TAB_KEY = 'torn-cargo-assistant:tab';
@@ -74,6 +76,8 @@
   const money = (n) =>
     n == null || !Number.isFinite(n) ? '—' : `$${Math.round(n).toLocaleString('en-US')}`;
 
+  const count = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—');
+
   function toNumber(raw) {
     if (raw == null) return null;
     const s = String(raw).replace(/[\s,]/g, '');
@@ -94,6 +98,12 @@
     return Math.min(100, Math.max(0, n));
   }
 
+  function clampHappy(raw) {
+    const n = Math.round(toNumber(raw) ?? BASE_HAPPY);
+    if (!Number.isFinite(n)) return BASE_HAPPY;
+    return Math.min(MAX_BASE_HAPPY, Math.max(0, n));
+  }
+
   function tierOf(key, value) {
     const tiers = STAFF[key].tiers;
     return tiers.find((tier) => tier.n === Number(value)) || tiers[0];
@@ -108,6 +118,7 @@
     staff: { maid: 0, butler: 0, guard: 0 },
     doctor: false,
     pilot: false,
+    happyBase: String(BASE_HAPPY),
     waive: false,
     splitOn: false,
     payRent: 'me',       // 'me' | 'partner'
@@ -136,6 +147,7 @@
     }
     state.doctor = !!saved.doctor;
     state.pilot = !!saved.pilot;
+    if (saved.happyBase != null) state.happyBase = String(clampHappy(saved.happyBase));
     state.waive = !!saved.waive;
     state.splitOn = !!saved.splitOn;
     if (PAYEES.includes(saved.payRent)) state.payRent = saved.payRent;
@@ -153,6 +165,7 @@
 
   function calc() {
     const days = clampDays(state.days);
+    const happyBase = clampHappy(state.happyBase);
 
     const rentInput = toNumber(state.rent);
     const rentTotal = rentInput == null
@@ -160,7 +173,10 @@
       : state.rentMode === 'daily' ? rentInput * days : rentInput;
     const rentDaily = rentTotal == null ? null : rentTotal / days;
 
-    const lines = [{ name: t('pi.breakdown.base'), qty: 1, happy: 0, cost: UPKEEP }];
+    const lines = [
+      { name: t('pi.breakdown.baseHappy'), qty: 1, happy: happyBase, cost: null },
+      { name: t('pi.breakdown.base'), qty: 1, happy: 0, cost: UPKEEP },
+    ];
     let staffCost = 0;
     let happy = 0;
 
@@ -189,6 +205,8 @@
       lines,
       staffCost,
       happy,
+      happyBase,
+      happyTotal: happyBase + happy,
       upkeepRaw,
       upkeep,
       rentTotal,
@@ -388,6 +406,10 @@
           <dt>${escapeHtml(t('pi.summary.maintTotal'))}</dt>
           <dd>${money(model.upkeep * model.days)}</dd>
         </div>
+        <div>
+          <dt>${escapeHtml(t('pi.summary.happyTotal'))}</dt>
+          <dd>${count(model.happyTotal)}</dd>
+        </div>
       </dl>
 
       <div class="table-wrap">
@@ -427,7 +449,7 @@
           <tr>
             <td>${escapeHtml(line.name)}</td>
             <td class="num">${line.qty}</td>
-            <td class="num">${line.happy ? `+${line.happy}` : '—'}</td>
+            <td class="num">${line.happy ? `+${count(line.happy)}` : '—'}</td>
             <td class="num">${money(line.cost)}</td>
           </tr>`)
       .join('');
@@ -458,7 +480,7 @@
             <tr>
               <td>${escapeHtml(t('pi.breakdown.total'))}</td>
               <td class="num"></td>
-              <td class="num">${model.happy ? `+${model.happy}` : '—'}</td>
+              <td class="num">${model.happyTotal ? `+${count(model.happyTotal)}` : '—'}</td>
               <td class="num">${totalCell}</td>
             </tr>
           </tfoot>
@@ -499,6 +521,8 @@
     }
     const waive = el('#piWaive');
     if (waive) waive.checked = state.waive;
+    const happyBase = el('#piBaseHappy');
+    if (happyBase && happyBase.value !== state.happyBase) happyBase.value = state.happyBase;
 
     const splitOn = el('#piSplitOn');
     if (splitOn) splitOn.checked = state.splitOn;
@@ -614,6 +638,10 @@
         state.share = target.value;
         saveState();
         render();
+      } else if (target.id === 'piBaseHappy') {
+        state.happyBase = target.value;
+        saveState();
+        render();
       }
     });
 
@@ -640,6 +668,15 @@
         const share = clampShare(target.value);
         state.share = String(share);
         target.value = share;
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.id === 'piBaseHappy') {
+        const happyBase = clampHappy(target.value);
+        state.happyBase = String(happyBase);
+        target.value = happyBase;
         saveState();
         render();
         return;

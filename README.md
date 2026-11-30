@@ -177,7 +177,8 @@ Pestaña aparte porque es otro cálculo. Le das el **alquiler** que pagas por la
 **staff** que tienes contratado, y te devuelve el **coste diario** desglosado: `alquiler/día`,
 `mantenimiento/día` y el total, más una tabla con **al día / a la semana / periodo** y el
 desglose del mantenimiento servicio a servicio con su happy. Si compartes la isla con tu
-pareja, además calcula el **reparto de gastos** y cuánto hay que compensar.
+pareja, además calcula el **reparto de gastos** y cuánto hay que compensar. También suma la
+**felicidad total** de la isla (happy base de sus upgrades + happy del staff).
 
 ### Entrada del alquiler
 
@@ -205,6 +206,16 @@ Los tramos son **cerrados**: no existen 4 guardias, se salta de 3 a 5. El manten
 la isla es de **$100,000 al día**, así que el desglose siempre empieza por ahí; con todo el
 staff al máximo sale lo que dice el wiki: `100.000 + 252.500 = 352.500` al día.
 
+### Happy de la isla
+
+Como el número de **upgrades** de la isla no se sabe desde fuera, hay una casilla **«Happy base
+de la isla»** (por defecto **2,000**) donde poner el valor que da la tuya: **2,000** sin
+upgrades y **4,225** con todas. Se acepta de 0 a 4,225 y se ajusta al salir del campo.
+
+Ese valor solo cambia la **felicidad total**, nunca el coste: el resumen muestra el dato
+**Happy total** (`happy base + happy del staff`) y el desglose añade una fila para el happy base
+y suma todo en el pie de la tabla.
+
 ### Fórmula
 
 ```
@@ -212,6 +223,7 @@ alquiler/día       = total del contrato ÷ días        (o el precio por día d
 mantenimiento/día  = upkeep base + Σ staff
 coste diario total = alquiler/día + mantenimiento/día
 periodo            = coste diario total × días
+happy total        = happy base de la isla + Σ happy del staff
 ```
 
 El alquiler se paga **por adelantado** (sale de golpe) y el mantenimiento se cobra **día a
@@ -259,9 +271,9 @@ como una calculadora normal.
 ### Datos
 
 Del [wiki de Torn · Property](https://wiki.torn.com/wiki/Property): upkeep base de la isla
-privada **$100,000/día**, alquiler máximo **100 días**, precios y happy del staff, y el exento
-de Lingerie 7★. Todo está en `pi.js` como constantes — si Torn cambia los precios, se tocan ahí
-en un momento.
+privada **$100,000/día**, alquiler máximo **100 días**, precios y happy del staff, happy base
+**2,000** (normal) y **4,225** (con todas las upgrades), y el exento de Lingerie 7★. Todo está
+en `pi.js` como constantes — si Torn cambia los precios, se tocan ahí en un momento.
 
 ## Datos
 

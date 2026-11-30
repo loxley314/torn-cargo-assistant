@@ -310,6 +310,9 @@ const I18N = {
     'pi.staff.option': '{n} × · {cost} al día · +{happy} happy',
     'pi.staff.baseHint': 'La isla paga <b>{upkeep}</b> al día de mantenimiento base, sin staff.',
 
+    'pi.baseHappy': 'Happy base de la isla',
+    'pi.baseHappy.hint': 'Sin upgrades la isla da <b>2,000</b> de happy; con todas, <b>4,225</b>. Pon el valor según las que tenga: solo cambia la felicidad total, no el coste.',
+
     'pi.waive': 'Mantenimiento exento (Lingerie 7★)',
     'pi.waiveHint': 'Con la compañía <b>Lingerie 7★</b> no pagas mantenimiento ni sueldos del staff (la deuda anterior sí se paga).',
 
@@ -320,6 +323,7 @@ const I18N = {
     'pi.summary.maintDay': 'Mantenimiento / día',
     'pi.summary.rentTotal': 'Alquiler del periodo',
     'pi.summary.maintTotal': 'Mantenimiento del periodo',
+    'pi.summary.happyTotal': 'Happy total',
     'pi.summary.splitNoRent': 'Solo mantenimiento {maint}',
     'pi.summary.note': 'El periodo son <b>{days}</b> días: alquiler <b>{rent}</b> y mantenimiento <b>{maint}</b>. El alquiler se paga por adelantado; el mantenimiento se cobra día a día.',
     'pi.summary.noteNoRent': 'El periodo son <b>{days}</b> días. Falta el alquiler: de momento solo cuento el mantenimiento (<b>{maint}</b>).',
@@ -338,6 +342,7 @@ const I18N = {
     'pi.breakdown.happy': 'Happy',
     'pi.breakdown.cost': 'Al día',
     'pi.breakdown.base': 'Isla (upkeep base)',
+    'pi.breakdown.baseHappy': 'Happy base de la isla',
     'pi.breakdown.total': 'Total mantenimiento',
     'pi.breakdown.empty': 'Sin staff: solo el mantenimiento base de la isla.',
     'pi.breakdown.waived': 'Lingerie 7★: el mantenimiento y los sueldos los paga la compañía.',
@@ -368,8 +373,8 @@ const I18N = {
 
     'pi.explain.title': '¿Cómo se calcula?',
     'pi.explain.p1': 'El <b>alquiler</b> es lo que pagas al dueño por los días del contrato, por adelantado. Lo repartimos entre los días para tener un coste diario comparable.',
-    'pi.explain.formula': 'alquiler/día = total ÷ días\nmantenimiento/día = upkeep base + staff\ncoste diario total = alquiler/día + mantenimiento/día',
-    'pi.explain.p2': 'El <b>mantenimiento</b> se cobra automáticamente cada día desde tu saldo. Cada servicio tiene su propio coste diario y su bonus de happy, y los tramos son cerrados: por ejemplo, 4 guardias no existen, se salta de 3 a 5.',
+    'pi.explain.formula': 'alquiler/día = total ÷ días\nmantenimiento/día = upkeep base + staff\ncoste diario total = alquiler/día + mantenimiento/día\nhappy total = happy base de la isla + happy del staff',
+    'pi.explain.p2': 'El <b>mantenimiento</b> se cobra automáticamente cada día desde tu saldo. Cada servicio tiene su propio coste diario y su bonus de happy, y los tramos son cerrados: por ejemplo, 4 guardias no existen, se salta de 3 a 5. El <b>happy total</b> es el de la isla según sus upgrades (2,000 sin ninguna, 4,225 con todas) más el que aporta el staff.',
     'pi.source': 'Datos del <a href="https://wiki.torn.com/wiki/Property" target="_blank" rel="noopener">wiki de Torn · Property</a>. Upkeep base de la isla privada: <b>$100.000</b> al día · alquiler máximo <b>100 días</b> · Lingerie 7★ exime del mantenimiento.',
   },
 
@@ -677,6 +682,9 @@ const I18N = {
     'pi.staff.option': '{n} × · {cost} per day · +{happy} happy',
     'pi.staff.baseHint': 'The island costs <b>{upkeep}</b> per day in base upkeep, staff excluded.',
 
+    'pi.baseHappy': 'Base island happy',
+    'pi.baseHappy.hint': 'A plain island gives <b>2,000</b> happy; fully upgraded, <b>4,225</b>. Enter the value for its upgrades: it only changes total happiness, not the cost.',
+
     'pi.waive': 'Upkeep waived (Lingerie 7★)',
     'pi.waiveHint': 'With a <b>Lingerie 7★</b> company you pay no upkeep and no staff wages (past debt is still charged).',
 
@@ -687,6 +695,7 @@ const I18N = {
     'pi.summary.maintDay': 'Upkeep / day',
     'pi.summary.rentTotal': 'Rent for the period',
     'pi.summary.maintTotal': 'Upkeep for the period',
+    'pi.summary.happyTotal': 'Total happy',
     'pi.summary.splitNoRent': 'Upkeep only {maint}',
     'pi.summary.note': 'The period is <b>{days}</b> days: rent <b>{rent}</b> and upkeep <b>{maint}</b>. Rent is paid upfront; upkeep is charged day by day.',
     'pi.summary.noteNoRent': 'The period is <b>{days}</b> days. Rent is missing: for now I only count upkeep (<b>{maint}</b>).',
@@ -705,6 +714,7 @@ const I18N = {
     'pi.breakdown.happy': 'Happy',
     'pi.breakdown.cost': 'Per day',
     'pi.breakdown.base': 'Island (base upkeep)',
+    'pi.breakdown.baseHappy': 'Base island happy',
     'pi.breakdown.total': 'Total upkeep',
     'pi.breakdown.empty': 'No staff: only the island base upkeep.',
     'pi.breakdown.waived': 'Lingerie 7★: upkeep and wages are covered by the company.',
@@ -735,8 +745,8 @@ const I18N = {
 
     'pi.explain.title': 'How is it calculated?',
     'pi.explain.p1': 'The <b>rent</b> is what you pay the owner for the contract days, upfront. We spread it over the days so you get a comparable daily cost.',
-    'pi.explain.formula': 'rent/day = total ÷ days\nupkeep/day = base upkeep + staff\ntotal daily cost = rent/day + upkeep/day',
-    'pi.explain.p2': 'Upkeep is charged automatically from your balance every day. Each service has its own daily cost and happy bonus, and the tiers are fixed: 4 guards, for example, does not exist — you jump from 3 to 5.',
+    'pi.explain.formula': 'rent/day = total ÷ days\nupkeep/day = base upkeep + staff\ntotal daily cost = rent/day + upkeep/day\ntotal happy = island base happy + staff happy',
+    'pi.explain.p2': 'Upkeep is charged automatically from your balance every day. Each service has its own daily cost and happy bonus, and the tiers are fixed: 4 guards, for example, does not exist — you jump from 3 to 5. <b>Total happy</b> is the island base for its upgrades (2,000 with none, 4,225 with all) plus whatever the staff adds.',
     'pi.source': 'Data from the <a href="https://wiki.torn.com/wiki/Property" target="_blank" rel="noopener">Torn wiki · Property</a>. Private island base upkeep: <b>$100,000</b> per day · max lease <b>100 days</b> · Lingerie 7★ waives upkeep.',
   },
 };
