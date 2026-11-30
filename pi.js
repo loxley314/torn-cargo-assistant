@@ -638,12 +638,7 @@
       select.innerHTML = STAFF[key].tiers
         .map((tier) => {
           const label = tier.n
-            ? t('pi.staff.option', {
-              n: tier.n,
-              cost: money(tier.cost),
-              happy: tier.happy,
-              ratio: money(perHappy(tier.cost, tier.happy)),
-            })
+            ? t('pi.staff.option', { n: tier.n, cost: money(tier.cost), happy: tier.happy })
             : t('pi.staff.none');
           return `<option value="${tier.n}">${escapeHtml(label)}</option>`;
         })

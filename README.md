@@ -211,7 +211,7 @@ staff al máximo sale lo que dice el wiki: `100.000 + 252.500 = 352.500` al día
 
 Cada servicio muestra su **coste por punto de happy** para comparar qué compensa más:
 
-- en la lista del selector, cada tramo lleva su ratio (`3 × · $15,000 al día · +85 happy · $176/happy`);
+- en la lista del selector, cada tramo lleva su coste y su happy;
 - debajo del selector aparece el ratio del tramo elegido (`$176 por happy`);
 - médico y piloto lo llevan bajo su casilla (`$25,000/día · +25 happy · $1,000/happy`);
 - el desglose tiene una columna **Por happy** con el ratio de cada fila.
