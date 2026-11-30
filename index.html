@@ -327,14 +327,17 @@
             <div class="row">
               <label><span data-i18n="pi.staff.maid">Servicio de limpieza (maid)</span>
                 <select id="piMaid"></select>
+                <span class="pi-rate" id="piMaidRate"></span>
               </label>
               <label><span data-i18n="pi.staff.butler">Mayordomo (butler)</span>
                 <select id="piButler"></select>
+                <span class="pi-rate" id="piButlerRate"></span>
               </label>
             </div>
             <div class="row">
               <label><span data-i18n="pi.staff.guard">Guardias (guard)</span>
                 <select id="piGuard"></select>
+                <span class="pi-rate" id="piGuardRate"></span>
               </label>
               <label class="check">
                 <input id="piWaive" type="checkbox">
@@ -344,11 +347,17 @@
             <div class="row">
               <label class="check">
                 <input id="piDoctor" type="checkbox">
-                <span data-i18n="pi.staff.doctor">Médico (+25 happy)</span>
+                <span class="pi-check-text">
+                  <span data-i18n="pi.staff.doctor">Médico</span>
+                  <span class="pi-rate" id="piDoctorRate"></span>
+                </span>
               </label>
               <label class="check">
                 <input id="piPilot" type="checkbox">
-                <span data-i18n="pi.staff.pilot">Piloto (+50 happy)</span>
+                <span class="pi-check-text">
+                  <span data-i18n="pi.staff.pilot">Piloto</span>
+                  <span class="pi-rate" id="piPilotRate"></span>
+                </span>
               </label>
             </div>
             <div class="row">

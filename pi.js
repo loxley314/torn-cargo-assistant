@@ -78,6 +78,10 @@
 
   const count = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—');
 
+  // coste por punto de happy de un tramo: null si no cuesta nada o no da happy
+  const perHappy = (cost, happy) =>
+    Number.isFinite(cost) && happy > 0 ? Math.round(cost / happy) : null;
+
   function toNumber(raw) {
     if (raw == null) return null;
     const s = String(raw).replace(/[\s,]/g, '');
@@ -451,6 +455,7 @@
             <td class="num">${line.qty}</td>
             <td class="num">${line.happy ? `+${count(line.happy)}` : '—'}</td>
             <td class="num">${money(line.cost)}</td>
+            <td class="num">${money(perHappy(line.cost, line.happy))}</td>
           </tr>`)
       .join('');
 
@@ -473,6 +478,7 @@
               <th class="num">${escapeHtml(t('pi.breakdown.qty'))}</th>
               <th class="num">${escapeHtml(t('pi.breakdown.happy'))}</th>
               <th class="num">${escapeHtml(t('pi.breakdown.cost'))}</th>
+              <th class="num">${escapeHtml(t('pi.breakdown.perHappy'))}</th>
             </tr>
           </thead>
           <tbody>${body}</tbody>
@@ -482,6 +488,7 @@
               <td class="num"></td>
               <td class="num">${model.happyTotal ? `+${count(model.happyTotal)}` : '—'}</td>
               <td class="num">${totalCell}</td>
+              <td class="num"></td>
             </tr>
           </tfoot>
         </table>
@@ -560,6 +567,28 @@
     const waiveHint = el('#piWaiveHint');
     if (waiveHint) waiveHint.innerHTML = state.waive ? t('pi.waiveHint') : '';
 
+    // coste por punto de happy del tramo elegido en cada select
+    for (const key of STAFF_KEYS) {
+      const node = el(`#${STAFF[key].selectId}Rate`);
+      if (!node) continue;
+      const tier = tierOf(key, state.staff[key]);
+      node.textContent = tier.happy > 0
+        ? t('pi.staff.rateOnly', { ratio: money(perHappy(tier.cost, tier.happy)) })
+        : '';
+    }
+
+    // coste por punto de happy de los servicios de casilla (médico, piloto)
+    for (const key of EXTRA_KEYS) {
+      const node = el(`#pi${key.charAt(0).toUpperCase()}${key.slice(1)}Rate`);
+      if (!node) continue;
+      const cfg = EXTRA[key];
+      node.textContent = t('pi.staff.rate', {
+        cost: money(cfg.cost),
+        happy: cfg.happy,
+        ratio: money(perHappy(cfg.cost, cfg.happy)),
+      });
+    }
+
     const splitHint = el('#piSplitHint');
     if (splitHint) {
       if (!state.splitOn) {
@@ -609,7 +638,12 @@
       select.innerHTML = STAFF[key].tiers
         .map((tier) => {
           const label = tier.n
-            ? t('pi.staff.option', { n: tier.n, cost: money(tier.cost), happy: tier.happy })
+            ? t('pi.staff.option', {
+              n: tier.n,
+              cost: money(tier.cost),
+              happy: tier.happy,
+              ratio: money(perHappy(tier.cost, tier.happy)),
+            })
             : t('pi.staff.none');
           return `<option value="${tier.n}">${escapeHtml(label)}</option>`;
         })

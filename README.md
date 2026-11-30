@@ -178,7 +178,8 @@ Pestaña aparte porque es otro cálculo. Le das el **alquiler** que pagas por la
 `mantenimiento/día` y el total, más una tabla con **al día / a la semana / periodo** y el
 desglose del mantenimiento servicio a servicio con su happy. Si compartes la isla con tu
 pareja, además calcula el **reparto de gastos** y cuánto hay que compensar. También suma la
-**felicidad total** de la isla (happy base de sus upgrades + happy del staff).
+**felicidad total** de la isla (happy base de sus upgrades + happy del staff) y muestra el
+**coste por punto de happy** de cada servicio para saber qué compensa más.
 
 ### Entrada del alquiler
 
@@ -206,6 +207,31 @@ Los tramos son **cerrados**: no existen 4 guardias, se salta de 3 a 5. El manten
 la isla es de **$100,000 al día**, así que el desglose siempre empieza por ahí; con todo el
 staff al máximo sale lo que dice el wiki: `100.000 + 252.500 = 352.500` al día.
 
+### Coste por happy
+
+Cada servicio muestra su **coste por punto de happy** para comparar qué compensa más:
+
+- en la lista del selector, cada tramo lleva su ratio (`3 × · $15,000 al día · +85 happy · $176/happy`);
+- debajo del selector aparece el ratio del tramo elegido (`$176 por happy`);
+- médico y piloto lo llevan bajo su casilla (`$25,000/día · +25 happy · $1,000/happy`);
+- el desglose tiene una columna **Por happy** con el ratio de cada fila.
+
+```
+coste por happy = coste del tramo ÷ happy del tramo
+```
+
+| Servicio | $/happy por tramo |
+|---|---|
+| Limpieza (maid) | 1 → $100 · 2 → $133 · 3 → $176 · 5 → $250 |
+| Mayordomo (butler) | 1 → $93 · 2 → $150 · 3 → $180 |
+| Guardias (guard) | 1 → $150 · 2 → $200 · 3 → $225 · 5 → $250 · 10 → $300 |
+| Médico | $1,000 |
+| Piloto | $600 |
+
+Es el ratio **medio** del tramo (no el marginal de subir de uno a otro), con precios de tarifa:
+no cambia aunque tengas la Lingerie 7★. El mejor valor absoluto es **1 mayordomo ($93)** y en
+general los tramos bajos rinden mejor que los máximos (el último guardia sale a $300/happy).
+
 ### Happy de la isla
 
 Como el número de **upgrades** de la isla no se sabe desde fuera, hay una casilla **«Happy base
@@ -224,6 +250,7 @@ mantenimiento/día  = upkeep base + Σ staff
 coste diario total = alquiler/día + mantenimiento/día
 periodo            = coste diario total × días
 happy total        = happy base de la isla + Σ happy del staff
+coste por happy    = coste del tramo ÷ happy del tramo
 ```
 
 El alquiler se paga **por adelantado** (sale de golpe) y el mantenimiento se cobra **día a

@@ -959,6 +959,24 @@ table.pi-table tfoot td {
   margin-right: 6px;
 }
 
+/* coste por punto de happy */
+
+.pi-check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.pi-rate {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pi-rate:empty { display: none; }
+
 /* ---------- reparto con la pareja ---------- */
 
 .pi-toggle { margin-bottom: 10px; }
