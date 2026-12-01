@@ -139,6 +139,10 @@
     } catch {
       saved = null;
     }
+    applyState(saved);
+  }
+
+  function applyState(saved) {
     if (!saved || typeof saved !== 'object') return;
 
     if (saved.rentMode === 'daily' || saved.rentMode === 'total') state.rentMode = saved.rentMode;
@@ -160,9 +164,152 @@
   }
 
   function saveState() {
+    if (sharedView) return; // un enlace compartido no pisa la config del que lo abre
     try {
       localStorage.setItem(PI_KEY, JSON.stringify(state));
     } catch { /* ignorar */ }
+  }
+
+  /* ---------------------------- compartir ---------------------------- */
+
+  const SHARE_PARAM = 'pi';
+  const shareUi = { copied: false, manual: '' };
+  let sharedView = false;
+
+  // estado → texto corto para la URL (JSON en base64url)
+  function encodeShare() {
+    const payload = {
+      v: 1,
+      m: state.rentMode,
+      r: state.rent,
+      d: state.days,
+      k: [state.staff.maid, state.staff.butler, state.staff.guard],
+      x: [state.doctor ? 1 : 0, state.pilot ? 1 : 0],
+      h: state.happyBase,
+      w: state.waive ? 1 : 0,
+      o: state.splitOn ? 1 : 0,
+      pr: state.payRent,
+      pu: state.payUpkeep,
+      sh: state.share,
+    };
+    try {
+      return btoa(JSON.stringify(payload)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch {
+      return '';
+    }
+  }
+
+  // texto de la URL → objeto con la misma forma que lo guardado en localStorage
+  function decodeShare(raw) {
+    try {
+      const b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+      const data = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+      if (!data || data.v !== 1 || !Array.isArray(data.k) || !Array.isArray(data.x)) return null;
+      return {
+        rentMode: data.m,
+        rent: data.r,
+        days: data.d,
+        staff: { maid: data.k[0], butler: data.k[1], guard: data.k[2] },
+        doctor: !!data.x[0],
+        pilot: !!data.x[1],
+        happyBase: data.h,
+        waive: !!data.w,
+        splitOn: !!data.o,
+        payRent: data.pr,
+        payUpkeep: data.pu,
+        share: data.sh,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function shareUrl() {
+    const base = location.protocol === 'file:'
+      ? location.href.split(/[?#]/)[0]
+      : `${location.origin}${location.pathname}`;
+    return `${base}?${SHARE_PARAM}=${encodeShare()}#pi`;
+  }
+
+  function loadSharedFromUrl() {
+    let raw = '';
+    try {
+      raw = new URLSearchParams(location.search).get(SHARE_PARAM) || '';
+    } catch {
+      raw = '';
+    }
+    if (!raw) return false;
+    const saved = decodeShare(raw);
+    if (!saved) return false;
+    applyState(saved);
+    return true;
+  }
+
+  function copyText(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    return ok;
+  }
+
+  async function onShareClick() {
+    shareUi.copied = false;
+    shareUi.manual = '';
+    const url = shareUrl();
+    let ok = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) ok = copyText(url);
+
+    if (ok) {
+      shareUi.copied = true;
+    } else {
+      shareUi.manual = url; // sin portapapeles: se muestra para copiarlo a mano
+    }
+    renderShare();
+  }
+
+  function markUserEdit() {
+    if (!sharedView) return;
+    sharedView = false;
+    renderShare();
+  }
+
+  function renderShare() {
+    const status = el('#piShareStatus');
+    if (!status) return;
+
+    if (shareUi.manual) {
+      status.innerHTML = `${escapeHtml(t('pi.share.manual'))} <input class="pi-share-url" id="piShareUrl" readonly value="${escapeHtml(shareUi.manual)}">`;
+      const input = el('#piShareUrl');
+      if (input && document.activeElement !== input) {
+        input.focus();
+        input.select();
+      }
+      return;
+    }
+    if (shareUi.copied) {
+      status.textContent = t('pi.share.copied');
+      return;
+    }
+    status.textContent = sharedView ? t('pi.share.viewing') : '';
   }
 
   /* ---------------------------- cálculo ----------------------------- */
@@ -655,6 +802,7 @@
 
     form.addEventListener('input', (ev) => {
       const target = ev.target;
+      markUserEdit(); // en cuanto editas, el cálculo pasa a ser tuyo
       if (target.id === 'piRent') {
         state.rent = target.value;
         saveState();
@@ -676,6 +824,7 @@
 
     form.addEventListener('change', (ev) => {
       const target = ev.target;
+      markUserEdit(); // en cuanto editas, el cálculo pasa a ser tuyo
 
       if (target.id === 'piPayRent' || target.id === 'piPayUpkeep') {
         const value = target.value === 'partner' ? 'partner' : 'me';
@@ -748,11 +897,15 @@
       modeBox.addEventListener('click', (ev) => {
         const btn = ev.target.closest('.tier-btn');
         if (!btn) return;
+        markUserEdit();
         state.rentMode = btn.dataset.mode === 'daily' ? 'daily' : 'total';
         saveState();
         render();
       });
     }
+
+    const shareBtn = el('#piShareBtn');
+    if (shareBtn) shareBtn.addEventListener('click', onShareClick);
   }
 
   /* ------------------------------ pestañas ------------------------------ */
@@ -776,7 +929,9 @@
       localStorage.setItem(TAB_KEY, active);
     } catch { /* ignorar */ }
     try {
-      history.replaceState(null, '', active === 'pi' ? '#pi' : location.pathname + location.search);
+      history.replaceState(null, '', active === 'pi'
+        ? `${location.pathname}${location.search}#pi`
+        : `${location.pathname}${location.search}`);
     } catch { /* ignorar */ }
   }
 
@@ -814,17 +969,21 @@
     if (!el('#piForm')) return;
 
     loadState();
+    sharedView = loadSharedFromUrl();
     buildRentMode();
     buildStaffOptions();
     syncControls();
     bindEvents();
+    if (sharedView) setTab('pi');
     render();
+    renderShare();
 
     document.addEventListener('langchange', () => {
       buildRentMode();
       buildStaffOptions();
       syncControls();
       render();
+      renderShare();
     });
   }
 

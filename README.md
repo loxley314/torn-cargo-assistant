@@ -179,7 +179,8 @@ Pestaña aparte porque es otro cálculo. Le das el **alquiler** que pagas por la
 desglose del mantenimiento servicio a servicio con su happy. Si compartes la isla con tu
 pareja, además calcula el **reparto de gastos** y cuánto hay que compensar. También suma la
 **felicidad total** de la isla (happy base de sus upgrades + happy del staff) y muestra el
-**coste por punto de happy** de cada servicio para saber qué compensa más.
+**coste por punto de happy** de cada servicio para saber qué compensa más. El botón **«Copiar
+enlace»** genera una URL con el cálculo dentro para pasárselo a otra persona.
 
 ### Entrada del alquiler
 
@@ -294,6 +295,27 @@ Casos típicos: si uno paga el alquiler y el otro el mantenimiento, el ajuste es
 entre ambas facturas; si uno lo paga **todo**, el ajuste es exactamente la mitad (o el % de la
 pareja) del gasto total. Con el reparto desactivado no se muestra nada y la pestaña funciona
 como una calculadora normal.
+
+### Compartir el cálculo
+
+El botón **«Copiar enlace»**, debajo de los parámetros, copia al portapapeles una URL que lleva
+todo el cálculo dentro del propio enlace:
+
+```
+https://loxley314.github.io/torn-cargo-assistant/?pi=eyJ2IjoxLCJtIjoidG90YWwiLCJyIjoi…#pi
+```
+
+- **Sin backend ni cuentas**: el estado viaja en el parámetro `?pi=` (JSON en base64url), así que
+  el enlace funciona para cualquiera y no caduca nunca.
+- **No toca tu configuración guardada**: quien abre el enlace ve el cálculo compartido en la
+  pestaña PI con el aviso de que es un cálculo ajeno, pero su propio `localStorage` queda intacto.
+  En cuanto cambia algo, el cálculo pasa a ser suyo y se guarda.
+- **La URL no cambia** hasta que pulsas el botón; si el portapapeles está bloqueado por el
+  navegador, el enlace aparece en un campo de texto seleccionado para copiarlo a mano.
+- Se puede cambiar de pestaña sin perder el enlace (el `?pi=` se conserva), pero el enlace solo
+  abre la calculadora de islas.
+- El payload está versionado (`v: 1`): si un enlace viene corrupto o de una versión futura se
+  ignora sin más y se carga la configuración propia.
 
 ### Datos
 

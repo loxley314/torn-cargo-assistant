@@ -977,6 +977,27 @@ table.pi-table tfoot td {
 
 .pi-rate:empty { display: none; }
 
+/* ---------- compartir el cálculo ---------- */
+
+.pi-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pi-share .hint { margin: 0; flex: 1 1 100%; }
+.pi-share #piShareStatus:empty { display: none; }
+
+.pi-share-url {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
 /* ---------- reparto con la pareja ---------- */
 
 .pi-toggle { margin-bottom: 10px; }

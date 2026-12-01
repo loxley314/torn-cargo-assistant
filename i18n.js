@@ -379,6 +379,11 @@ const I18N = {
     'pi.explain.formula': 'alquiler/día = total ÷ días\nmantenimiento/día = upkeep base + staff\ncoste diario total = alquiler/día + mantenimiento/día\nhappy total = happy base de la isla + happy del staff',
     'pi.explain.p2': 'El <b>mantenimiento</b> se cobra automáticamente cada día desde tu saldo. Cada servicio tiene su propio coste diario y su bonus de happy, y los tramos son cerrados: por ejemplo, 4 guardias no existen, se salta de 3 a 5. Cada opción lleva su <b>coste por punto de happy</b> para comparar tramos y servicios: los tramos altos casi nunca son los que mejor pagan el happy. El <b>happy total</b> es el de la isla según sus upgrades (2,000 sin ninguna, 4,225 con todas) más el que aporta el staff.',
     'pi.source': 'Datos del <a href="https://wiki.torn.com/wiki/Property" target="_blank" rel="noopener">wiki de Torn · Property</a>. Upkeep base de la isla privada: <b>$100.000</b> al día · alquiler máximo <b>100 días</b> · Lingerie 7★ exime del mantenimiento.',
+
+    'pi.share.button': 'Copiar enlace',
+    'pi.share.copied': 'Enlace copiado. Quien lo abra verá estos mismos cálculos.',
+    'pi.share.manual': 'No pude usar el portapapeles, copia este enlace a mano:',
+    'pi.share.viewing': 'Estás viendo un cálculo compartido. Se guardará como tuyo en cuanto cambies algo.',
   },
 
   en: {
@@ -754,6 +759,11 @@ const I18N = {
     'pi.explain.formula': 'rent/day = total ÷ days\nupkeep/day = base upkeep + staff\ntotal daily cost = rent/day + upkeep/day\ntotal happy = island base happy + staff happy',
     'pi.explain.p2': 'Upkeep is charged automatically from your balance every day. Each service has its own daily cost and happy bonus, and the tiers are fixed: 4 guards, for example, does not exist — you jump from 3 to 5. Every option shows its <b>cost per happy point</b> so you can compare tiers and services: the top tiers are rarely the ones that pay happy best. <b>Total happy</b> is the island base for its upgrades (2,000 with none, 4,225 with all) plus whatever the staff adds.',
     'pi.source': 'Data from the <a href="https://wiki.torn.com/wiki/Property" target="_blank" rel="noopener">Torn wiki · Property</a>. Private island base upkeep: <b>$100,000</b> per day · max lease <b>100 days</b> · Lingerie 7★ waives upkeep.',
+
+    'pi.share.button': 'Copy link',
+    'pi.share.copied': 'Link copied. Whoever opens it will see these same calculations.',
+    'pi.share.manual': 'Could not use the clipboard, copy this link by hand:',
+    'pi.share.viewing': 'You are viewing a shared calculation. It will be saved as yours as soon as you change something.',
   },
 };
 
